@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Text Adventure Game</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .game-box {
+      width: 600px;
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    #story {
+      min-height: 100px;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #00c6ff;
+      color: white;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0072ff;
+      transform: scale(1.05);
+    }
+
+    .restart {
+      background: crimson;
+    }
+  </style>
+</head>
+<body>
+
+<div class="game-box">
+  <h1>🗡 Text Adventure</h1>
+  <div id="story">Loading...</div>
+  <div id="choices"></div>
+  <button class="restart" onclick="loadScene(0)">Restart</button>
+</div>
+
+<script>
+  let currentScene = 0;
+
+  async function loadScene(index) {
+    currentScene = index;
+
+    const response = await fetch(`/scene/${index}`);
+    const data = await response.json();
+
+    document.getElementById("story").innerText = data.text;
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+
+    data.choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.innerText = choice.text;
+      btn.onclick = () => loadScene(choice.next);
+      choicesDiv.appendChild(btn);
+    });
+  }
+
+  // Start game
+  loadScene(0);
+</script>
+
+</body>
+</html>
